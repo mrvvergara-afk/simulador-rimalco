@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RIMALCO - Modelo v1.2 Clasificación Automática sobre v15</title>
+<style>
+:root{--g:#064e43;--g2:#3f7e59;--bg:#eef3f0;--field:#f7faf9;--ok:#79d69a;--txt:#20242b;--mut:#65737b;--line:#d9e3df;--warn:#fff7ed;--danger:#fee2e2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#dfe6e2;font-family:Arial,Helvetica,sans-serif;color:var(--txt);display:flex;justify-content:center}
+.phone{width:100%;max-width:430px;min-height:100vh;background:var(--bg);position:relative;overflow:hidden}
+.status{height:28px;padding:6px 14px 0;display:flex;justify-content:space-between;font-size:12px;color:#333}
+.top{display:flex;align-items:center;justify-content:center;padding:18px 20px 14px}
+h1{margin:0;text-align:center;font-size:22px;color:#0e4c42;letter-spacing:2px}
+.tabs{display:flex;justify-content:center;gap:8px;margin:0 16px 18px}
+.tab{padding:12px 18px;border-radius:26px;color:#184b43;font-weight:700;font-size:14px;background:#e4ebe8}
+.tab.active{background:var(--g2);color:#082f28;min-width:170px;text-align:center}
+.form{padding:0 20px 28px;height:calc(100vh - 125px);overflow:auto}
+label{display:block;margin:15px 2px 8px;font-size:14px;color:#27333a}
+.field{min-height:54px;background:var(--field);border-radius:16px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;font-size:17px;cursor:pointer;border:1px solid #e3ebe8}
+.value{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-right:10px}
+.chev{color:var(--g);font-size:23px;font-weight:bold}
+.smallnote{font-size:12px;color:#69747c;line-height:1.35;margin:7px 2px 0}
+.hidden{display:none!important}
+.resultBox,.recordsBox{margin:18px 0 8px;background:white;border-radius:20px;padding:16px;border:1px solid #dfe7e2}
+.resultTitle,.recordsTitle{font-size:13px;color:#0e4c42;font-weight:800;text-transform:uppercase}
+.resultMain{font-size:34px;font-weight:900;margin:4px 0;color:#0e4c42}
+.resultMeta{font-size:13px;color:#5d6870;line-height:1.42;text-align:left}
+.timeBox{margin-top:10px;background:#edf3f0;border-radius:14px;padding:10px;font-size:13px;color:#0e4c42;font-weight:800;text-align:left}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.chip{background:#edf3f0;border-radius:99px;padding:6px 9px;font-size:12px;font-weight:700;color:#40505a}
+.chip.warn{background:var(--warn);color:#9a3412}.chip.danger{background:var(--danger);color:#991b1b}
+.btn{border:0;border-radius:22px;padding:15px;font-weight:900;font-size:14px;cursor:pointer}
+.primary{background:var(--ok);color:#0b5247}.secondary{background:#dbe3df;color:#24413b}.dark{background:#111;color:#fff}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 40px}.full{grid-column:1/-1}
+.overlay{display:none;position:absolute;inset:0;background:rgba(0,0,0,.38);align-items:flex-end;z-index:20}
+.sheet{width:100%;background:white;border-radius:22px 22px 0 0;padding:22px 20px 26px;min-height:40vh;max-height:92vh;overflow:auto}
+.sheetHead{display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:18px}
+.sheetTitle{color:#075247;font-size:18px;font-weight:900;text-align:center}
+.close{position:absolute;right:0;top:-8px;width:48px;height:48px;border-radius:50%;border:0;background:#eef4f1;color:#075247;font-size:34px}
+.option{display:flex;align-items:center;justify-content:space-between;min-height:62px;border-bottom:1px solid var(--line);font-size:17px;font-weight:800;line-height:1.2;cursor:pointer}
+.check{min-width:24px;height:24px;border-radius:50%;background:#075247;color:white;display:none;align-items:center;justify-content:center;font-size:16px;margin-left:16px}
+.option.selected .check{display:flex}
+.confirm{margin-top:22px;width:100%;border:0;border-radius:26px;background:var(--ok);color:#0b5247;height:54px;font-size:16px;font-weight:900}
+.recordsMeta{font-size:12px;color:#5d6870;margin:8px 0;line-height:1.35}
+.recordsTable{width:100%;border-collapse:collapse;font-size:11px;margin-top:8px}
+.recordsTable th{background:#064e43;color:#fff;text-align:left;padding:7px}
+.recordsTable td{border-bottom:1px solid #e5e7eb;padding:7px;vertical-align:top}
+.table{width:100%;border-collapse:collapse;font-size:12px;margin:10px 0 15px}
+.table th{background:#064e43;color:#fff;padding:8px;text-align:left}.table td{border-bottom:1px solid #e5e7eb;padding:8px;vertical-align:top}
+.sectionTitle{font-weight:900;color:#064e43;margin:16px 0 8px;font-size:14px}
+</style>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#064e43">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RIMALCO">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+</head>
+<body>
+<main class="phone">
+<div class="status"><span>11:44</span><span>⌖ H+ ▰ 83%</span></div>
+<div class="top"><h1>RIMALCO</h1></div>
+<div class="tabs"><div class="tab">0. Datos Generales</div><div class="tab active">1. Clasificación</div></div>
+<section class="form">
+<label>estado_requiere</label>
+<div class="field" onclick="openSheet('estado')"><span id="estado_v" class="value"></span><span class="chev">⌄</span></div>
+<div class="smallnote">Selecciona lo que tiene el vano. Si marcas más de una actividad, se abren todos sus campos.</div>
+
+<div id="blockRoce"><label>densidad_roce</label><div class="field" onclick="openSheet('roce')"><span id="roce_v" class="value"></span><span class="chev">⌄</span></div></div>
+<div id="blockEstructuraRoce"><label>estructura_roce</label><div class="field" onclick="openSheet('estructuraRoce')"><span id="estructuraRoce_v" class="value"></span><span class="chev">⌄</span></div><div class="smallnote">Baja densidad se mantiene Baja aunque la estructura sea pesada.</div></div>
+
+<div id="blockMetodoPoda"><label>metodo_ejecucion_poda</label><div class="field" onclick="openSheet('metodoPoda')"><span id="metodoPoda_v" class="value"></span><span class="chev">⌄</span></div><div class="smallnote">Primero el método. Si es taquines, se abre cantidad; si es piso/capacho, se abre carga.</div></div>
+<div id="blockPoda"><label id="poda_label">carga_poda</label><div class="field" onclick="openSheet('poda')"><span id="poda_v" class="value"></span><span class="chev">⌄</span></div><div id="poda_note" class="smallnote"></div></div>
+
+<div id="blockTala15"><label>densidad_tala_15</label><div class="field" onclick="openSheet('tala15')"><span id="tala15_v" class="value"></span><span class="chev">⌄</span></div><div class="smallnote">Tala 15 es volumen de trabajo y no llega sola a Extrema.</div></div>
+<div id="blockTala1630"><label>densidad_tala_16_30</label><div class="field" onclick="openSheet('tala1630')"><span id="tala1630_v" class="value"></span><span class="chev">⌄</span></div></div>
+<div id="blockTala3150"><label>densidad_tala_31_50</label><div class="field" onclick="openSheet('tala3150')"><span id="tala3150_v" class="value"></span><span class="chev">⌄</span></div></div>
+<div id="blockTala50"><label>densidad_tala_sobre_50</label><div class="field" onclick="openSheet('tala50')"><span id="tala50_v" class="value"></span><span class="chev">⌄</span></div></div>
+<div id="blockCaida"><label>condicion_caida_tala</label><div class="field" onclick="openSheet('caida')"><span id="caida_v" class="value"></span><span class="chev">⌄</span></div><div class="smallnote">Aplica a talas 16-30, 31-50 y sobre 50.</div></div>
+<div id="blockMetodo"><label>metodo_ejecucion_tala</label><div class="field" onclick="openSheet('metodo')"><span id="metodo_v" class="value"></span><span class="chev">⌄</span></div><div class="smallnote">Camión capacho efectivo reduce máximo 1 nivel cuando corresponde.</div></div>
+
+<label>complejidad_vano_calculada</label>
+<div class="resultBox"><div class="resultTitle">Resultado automático</div><div id="resMain" class="resultMain"></div><div id="resMeta" class="resultMeta"></div><div id="tiempoBox" class="timeBox"></div><div class="chips"><span id="chipBase" class="chip"></span><span id="chipAporte" class="chip"></span><span id="chipTala" class="chip"></span><span id="chipAlert" class="chip"></span></div></div>
+
+<button class="btn dark full" onclick="openInfo()">Ver reglas del modelo</button>
+<div class="actions"><button class="btn primary" onclick="guardarRegistro()">Guardar registro</button><button class="btn secondary" onclick="limpiarFormulario()">Limpiar formulario</button><button class="btn dark full" onclick="exportarCSV()">Exportar a Excel CSV</button><button class="btn secondary full" onclick="borrarRegistros()">Borrar registros guardados</button></div>
+
+<div class="recordsBox"><div class="recordsTitle">Registros guardados</div><div id="recordsMeta" class="recordsMeta"></div><table class="recordsTable"><thead><tr><th>Fecha</th><th>Resultado</th><th>Dominante</th></tr></thead><tbody id="recordsBody"></tbody></table></div>
+</section>
+
+<div id="overlay" class="overlay"><div class="sheet"><div class="sheetHead"><div id="sheetTitle" class="sheetTitle"></div><button class="close" onclick="cancelSheet()">×</button></div><div id="options"></div><button id="confirmBtn" class="confirm" onclick="confirmSheet()">Confirmar selección</button></div></div>
+</main>
+
+<script>
+const data={
+  estado:{title:"estado_requiere",multi:true,options:["herbicida","poda","roce","tala 15","tala 16-30","tala 31-50","tala sobre 50"]},
+  roce:{title:"densidad_roce",options:["750 m2 o mas","500 - 750 m2","250 - 500 m2","0 - 250 m2"]},
+  estructuraRoce:{title:"estructura_roce",options:["Roce liviano","Roce medio","Roce pesado"]},
+  metodoPoda:{title:"metodo_ejecucion_poda",options:["Poda a nivel de piso","Poda con camion capacho","Poda con taquines"]},
+  poda:{title:"densidad_poda",options:["33 o mas","22 - 33","11 - 22","0 - 11"]},
+  tala15:{title:"densidad_tala_15",options:["36 o mas","24 - 36","12 - 24","0 - 12"]},
+  tala1630:{title:"densidad_tala_16_30",options:["21 o mas","14 - 21","7 - 14","0 - 7"]},
+  tala3150:{title:"densidad_tala_31_50",options:["12 o mas","8 - 12","4 - 8","0 - 4"]},
+  tala50:{title:"densidad_tala_sobre_50",options:["4 o mas","3","2","1"]},
+  caida:{title:"condicion_caida_tala",options:["Crítica","Desfavorable","Normal","Favorable","Muy favorable"]},
+  metodo:{title:"metodo_ejecucion_tala",options:["Camion capacho efectivo","Motosierrista / tecle"]}
+};
+
+let values={estado:[],roce:"",estructuraRoce:"",metodoPoda:"",poda:"",tala15:"",tala1630:"",tala3150:"",tala50:"",caida:"",metodo:""};
+let currentKey=null,pendingValue=null;
+const STORAGE_KEY="rimalco_modelo_v1_2_clasificacion_automatica_sobre_v15_registros";
+const niveles=["Baja","Media","Alta","Extrema"];
+
+function hasEstado(x){return values.estado.includes(x)}
+function hasTala15(){return hasEstado("tala 15")}
+function hasTalaMayor(){return hasEstado("tala 16-30")||hasEstado("tala 31-50")||hasEstado("tala sobre 50")}
+function hasCualquierTala(){return hasTala15()||hasTalaMayor()}
+function idx(n){return niveles.indexOf(n)}
+function levelName(v){return v||"NO APLICA"}
+function subir(n,pasos){if(!n)return null;let i=Math.min(niveles.length-1,idx(n)+pasos);return niveles[i]||n}
+function bajar(n,pasos){if(!n)return null;let i=Math.max(0,idx(n)-pasos);return niveles[i]||n}
+function tiempo(comp){return {"Baja":"0 a 1:30 horas","Media":"1:30 a 3:00 horas","Alta":"3:00 a 6:00 horas","Extrema":"Superior a una jornada","SIN CÁLCULO":"sin cálculo"}[comp]||"sin cálculo"}
+
+function getCfg(key){
+  const cfg=JSON.parse(JSON.stringify(data[key]));
+  if(key==="poda"){
+    cfg.title="densidad_poda";
+    cfg.options=["33 o mas","22 - 33","11 - 22","0 - 11"];
+  }
+  return cfg;
+}
+
+function openSheet(key){
+  currentKey=key;
+  const cfg=getCfg(key);
+  pendingValue=cfg.multi?[...values[key]]:values[key];
+  document.getElementById("sheetTitle").textContent=cfg.title;
+  document.getElementById("confirmBtn").style.display="block";
+  renderOptions();
+  document.getElementById("overlay").style.display="flex";
+}
+
+function renderOptions(){
+  const cfg=getCfg(currentKey),wrap=document.getElementById("options");
+  wrap.innerHTML="";
+  cfg.options.forEach(val=>{
+    const selected=cfg.multi?pendingValue.includes(val):pendingValue===val;
+    const div=document.createElement("div");
+    div.className="option"+(selected?" selected":"");
+    div.innerHTML='<span>'+val+'</span><span class="check">✓</span>';
+    div.onclick=()=>{
+      if(cfg.multi){
+        pendingValue=pendingValue.includes(val)?pendingValue.filter(x=>x!==val):[...pendingValue,val];
+      }else{
+        pendingValue=val;
+      }
+      renderOptions();
+    };
+    wrap.appendChild(div);
+  });
+}
+
+function confirmSheet(){
+  if(!currentKey)return;
+  const old=values.metodoPoda;
+  values[currentKey]=pendingValue;
+  if(currentKey==="metodoPoda"&&old!==values.metodoPoda)values.poda="";
+  limpiarCamposNoAplicables();
+  sync();
+  closeSheet();
+}
+
+function cancelSheet(){closeSheet()}
+function closeSheet(){document.getElementById("overlay").style.display="none";currentKey=null;pendingValue=null}
+function showBlock(id,show){document.getElementById(id).classList.toggle("hidden",!show)}
+
+function limpiarCamposNoAplicables(){
+  if(!hasEstado("roce")){
+    values.roce="";values.estructuraRoce="";
+  }else{
+    if(!values.roce)values.roce="0 - 250 m2";
+    if(!values.estructuraRoce)values.estructuraRoce="Roce liviano";
+  }
+
+  if(!hasEstado("poda")){
+    values.metodoPoda="";values.poda="";
+  }else{
+    if(!values.metodoPoda)values.metodoPoda="Poda a nivel de piso";
+    const densidad=["0 - 11","11 - 22","22 - 33","33 o mas"];
+    if(!densidad.includes(values.poda))values.poda="0 - 11";
+  }
+
+  if(!hasEstado("tala 15"))values.tala15="";else if(!values.tala15)values.tala15="0 - 12";
+  if(!hasEstado("tala 16-30"))values.tala1630="";else if(!values.tala1630)values.tala1630="0 - 7";
+  if(!hasEstado("tala 31-50"))values.tala3150="";else if(!values.tala3150)values.tala3150="0 - 4";
+  if(!hasEstado("tala sobre 50"))values.tala50="";else if(!values.tala50)values.tala50="1";
+
+  // La condición de caída aplica también a tala 15.
+  if(!hasCualquierTala())values.caida="";else if(!values.caida)values.caida="Normal";
+
+  // El método de tala solo aplica a talas 16-30, 31-50 y sobre 50. No se despliega para tala 15 sola.
+  if(!hasTalaMayor())values.metodo="";else if(!values.metodo)values.metodo="Motosierrista / tecle";
+}
+
+/*
+  MODELO RIMALCO v1.2 - CLASIFICACIÓN AUTOMÁTICA
+  Principio fijo: el clasificador registra variables observables. El sistema calcula complejidad.
+  Los tiempos oficiales son referencia final de validación y no son estimados por el clasificador.
+*/
+function nivelRoce(){
+  if(!hasEstado("roce"))return null;
+  const d=values.roce, e=values.estructuraRoce;
+  const tabla={
+    "0 - 250 m2":{"Roce liviano":"Baja","Roce medio":"Baja","Roce pesado":"Baja"},
+    "250 - 500 m2":{"Roce liviano":"Media","Roce medio":"Media","Roce pesado":"Alta"},
+    "500 - 750 m2":{"Roce liviano":"Alta","Roce medio":"Alta","Roce pesado":"Extrema"},
+    "750 m2 o mas":{"Roce liviano":"Extrema","Roce medio":"Extrema","Roce pesado":"Extrema"}
+  };
+  return (tabla[d]&&tabla[d][e])||null;
+}
+
+function nivelPoda(){
+  if(!hasEstado("poda"))return null;
+  const base={"0 - 11":"Baja","11 - 22":"Media","22 - 33":"Alta","33 o mas":"Extrema"}[values.poda]||null;
+  if(!base)return null;
+
+  if(values.metodoPoda==="Poda a nivel de piso")return base;
+  if(values.metodoPoda==="Poda con camion capacho"){
+    // Capacho requiere preparación y operación, pero no debe distorsionar baja carga en exceso.
+    if(base==="Baja")return "Media";
+    if(base==="Media")return "Media";
+    if(base==="Alta")return "Alta";
+    return "Extrema";
+  }
+  if(values.metodoPoda==="Poda con taquines"){
+    // Taquines aumenta dificultad por exposición, esfuerzo físico y rendimiento menor.
+    return subir(base,1);
+  }
+  return base;
+}
+
+function baseTala15(){return hasEstado("tala 15")?{"0 - 12":"Baja","12 - 24":"Media","24 - 36":"Alta","36 o mas":"Alta"}[values.tala15]:null}
+function baseTala1630(){return hasEstado("tala 16-30")?{"0 - 7":"Baja","7 - 14":"Media","14 - 21":"Alta","21 o mas":"Extrema"}[values.tala1630]:null}
+function baseTala3150(){return hasEstado("tala 31-50")?{"0 - 4":"Baja","4 - 8":"Media","8 - 12":"Alta","12 o mas":"Extrema"}[values.tala3150]:null}
+function baseTala50(){return hasEstado("tala sobre 50")?{"1":"Alta","2":"Alta","3":"Extrema","4 o mas":"Extrema"}[values.tala50]:null}
+
+function corregirCaidaTala15(base){
+  if(!base)return null;
+  const ca=values.caida;
+  let n=base;
+  if(ca==="Muy favorable")n=bajar(n,1);
+  else if(ca==="Favorable")n=bajar(n,1);
+  else if(ca==="Desfavorable")n=subir(n,1);
+  else if(ca==="Crítica")n=subir(n,2);
+  // Tala 15 puede subir por caída crítica, pero no usa capacho ni método de tala.
+  return n;
+}
+
+function corregirTalaMayor(base,tipo){
+  if(!base)return null;
+  let n=base;
+  const ca=values.caida, metodo=values.metodo;
+
+  if(ca==="Crítica") n="Extrema";
+  else if(ca==="Muy favorable") n=bajar(n,2);
+  else if(ca==="Favorable") n=bajar(n,1);
+  // Normal y Desfavorable no reducen. Desfavorable mantiene criterio conservador.
+
+  if(metodo==="Camion capacho efectivo" && ca!=="Favorable" && ca!=="Muy favorable"){
+    if(tipo==="tala50" && ca==="Crítica"){
+      if(values.tala50==="1")return "Alta";
+      return "Extrema";
+    }
+    n=bajar(n,1);
+  }
+
+  if(tipo==="tala50" && idx(n)<idx("Media"))n="Media";
+  return n;
+}
+
+function acumular(a,b){
+  if(!a)return b;
+  if(!b)return a;
+  const ia=idx(a),ib=idx(b);
+  if(ia<0)return b;if(ib<0)return a;
+  const min=Math.min(ia,ib),max=Math.max(ia,ib);
+  if(max===3)return "Extrema";
+  if(min===0&&max===0)return "Baja";
+  if(min===0&&max===1)return "Media";
+  if(min===0&&max===2)return "Alta";
+  if(min===1&&max===1)return "Alta";
+  if(min===1&&max===2)return "Alta";
+  if(min===2&&max===2)return "Extrema";
+  return niveles[max];
+}
+
+function detalleTalas(){
+  const items=[];
+  const t15=corregirCaidaTala15(baseTala15()); if(t15)items.push({tipo:"Tala 15",nivel:t15});
+  const t16=corregirTalaMayor(baseTala1630(),"tala1630"); if(t16)items.push({tipo:"Tala 16-30",nivel:t16});
+  const t31=corregirTalaMayor(baseTala3150(),"tala3150"); if(t31)items.push({tipo:"Tala 31-50",nivel:t31});
+  const t50=corregirTalaMayor(baseTala50(),"tala50"); if(t50)items.push({tipo:"Tala >50",nivel:t50});
+  if(!items.length)return {nivel:null,items:[]};
+  let n=items[0].nivel;
+  items.slice(1).forEach(i=>n=acumular(n,i.nivel));
+  return {nivel:n,items};
+}
+
+function esCasoBajoPodaPisoRoceBajo(){
+  const soloRocePoda = hasEstado("roce") && hasEstado("poda") && !hasCualquierTala();
+  if(!soloRocePoda)return false;
+  return values.roce==="0 - 250 m2" && values.poda==="0 - 11" && values.metodoPoda==="Poda a nivel de piso";
+}
+
+function calcular(){
+  const roce=nivelRoce();
+  const poda=nivelPoda();
+  const talas=detalleTalas();
+  const acts=[];
+  if(roce)acts.push({tipo:"Roce",nivel:roce});
+  if(poda)acts.push({tipo:"Poda",nivel:poda});
+  if(talas.nivel)acts.push({tipo:"Tala",nivel:talas.nivel});
+
+  if(!acts.length){
+    setResultadoVisual("SIN CÁLCULO","sin cálculo","Seleccione al menos una actividad vegetal.","-","-");
+    return {resultado:"SIN CÁLCULO",tiempo_ejecucion_referencial:"sin cálculo",base_dominante:"-",reglas_aplicadas:"-",detalle:""};
+  }
+
+  let resultado=acts[0].nivel;
+  acts.slice(1).forEach(a=>resultado=acumular(resultado,a.nivel));
+
+  // Regla crítica solicitada: poda baja de piso + roce bajo no puede subir a Media,
+  // salvo que exista roce pesado o poda con taquines.
+  if(esCasoBajoPodaPisoRoceBajo()){
+    if(values.estructuraRoce==="Roce pesado")resultado="Media";
+    else resultado="Baja";
+  }
+
+  let dominante=acts[0];
+  acts.forEach(a=>{if(idx(a.nivel)>idx(dominante.nivel))dominante=a});
+
+  const reglas=[];
+  reglas.push("Clasificación automática sin estimación manual de tiempo");
+  if(acts.length>1)reglas.push("Acumulación vegetal");
+  if(talas.items.length>1)reglas.push("Acumulación de talas");
+  if(esCasoBajoPodaPisoRoceBajo()&&values.estructuraRoce!=="Roce pesado")reglas.push("Poda piso baja + roce bajo = Baja");
+  if(esCasoBajoPodaPisoRoceBajo()&&values.estructuraRoce==="Roce pesado")reglas.push("Roce pesado habilita Media");
+  if(hasEstado("poda")&&values.metodoPoda==="Poda con taquines")reglas.push("Taquines aumenta dificultad");
+  if(hasEstado("roce")&&values.estructuraRoce==="Roce pesado")reglas.push("Roce pesado");
+  if(hasCualquierTala()&&values.caida==="Crítica")reglas.push("Caída crítica");
+  if(hasTala15()&&!hasTalaMayor())reglas.push("Tala 15 sin capacho");
+  if(hasTalaMayor()&&values.metodo==="Camion capacho efectivo")reglas.push("Capacho efectivo solo para talas mayores");
+
+  const detalle=acts.map(a=>`${a.tipo}: ${a.nivel}`).join(" · ")+(talas.items.length?`<br>Talas: ${talas.items.map(t=>t.tipo+" "+t.nivel).join(", ")}`:"");
+  setResultadoVisual(resultado,tiempo(resultado),detalle,`${dominante.tipo} ${dominante.nivel}`,reglas.join(", "));
+
+  return {resultado,tiempo_ejecucion_referencial:tiempo(resultado),base_dominante:`${dominante.tipo} ${dominante.nivel}`,reglas_aplicadas:reglas.join("; "),detalle};
+}
+
+function setResultadoVisual(resultado,tiempoRef,detalle,dominante,reglas){
+  const resMain=document.getElementById("resMain");
+  const resMeta=document.getElementById("resMeta");
+  const tiempoBox=document.getElementById("tiempoBox");
+  const chipBase=document.getElementById("chipBase");
+  const chipAporte=document.getElementById("chipAporte");
+  const chipTala=document.getElementById("chipTala");
+  const chipAlert=document.getElementById("chipAlert");
+
+  if(resMain)resMain.textContent=resultado;
+  if(resMeta)resMeta.innerHTML=detalle;
+  if(tiempoBox)tiempoBox.textContent="Tiempo oficial de referencia: "+tiempoRef;
+  if(chipBase)chipBase.textContent="Dominante: "+dominante;
+  if(chipAporte)chipAporte.textContent="Sin tiempo ingresado por clasificador";
+  if(chipTala)chipTala.textContent="Talas: "+(hasCualquierTala()?"aplica":"no aplica");
+  if(chipAlert){
+    chipAlert.textContent="Reglas: "+reglas;
+    chipAlert.className="chip "+(String(reglas).includes("Crítica")?"danger":(reglas&&reglas!=="-"&&reglas!=="Sin reglas especiales"?"warn":""));
+  }
+}
+
+function sync(){
+  showBlock("blockRoce",hasEstado("roce"));
+  showBlock("blockEstructuraRoce",hasEstado("roce"));
+  showBlock("blockMetodoPoda",hasEstado("poda"));
+  showBlock("blockPoda",hasEstado("poda"));
+  showBlock("blockTala15",hasEstado("tala 15"));
+  showBlock("blockTala1630",hasEstado("tala 16-30"));
+  showBlock("blockTala3150",hasEstado("tala 31-50"));
+  showBlock("blockTala50",hasEstado("tala sobre 50"));
+  showBlock("blockCaida",hasCualquierTala());
+  showBlock("blockMetodo",hasTalaMayor());
+
+  const lab=document.getElementById("poda_label"),note=document.getElementById("poda_note");
+  if(lab&&note){
+    lab.textContent="densidad_poda";
+    if(values.metodoPoda==="Poda con taquines"){
+      note.textContent="Densidad oficial de poda. El método con taquines aumenta la dificultad de ejecución.";
+    }else if(values.metodoPoda==="Poda con camion capacho"){
+      note.textContent="Densidad oficial de poda. El capacho aplica como método de ejecución de poda.";
+    }else{
+      note.textContent="Densidad oficial de poda. Poda baja de piso + roce bajo se mantiene Baja salvo roce pesado.";
+    }
+  }
+
+  Object.keys(values).forEach(k=>{
+    const node=document.getElementById(k+"_v");
+    if(node)node.textContent=Array.isArray(values[k])?(values[k].length?values[k].join(", "):"No aplica"):(values[k]||"No aplica");
+  });
+  calcular();
+}
+
+function armarRegistro(){
+  const r=calcular();
+  return {
+    fecha:new Date().toLocaleString("es-CL"),
+    estado_requiere:values.estado.join(", "),
+    densidad_roce:values.roce||"",
+    estructura_roce:values.estructuraRoce||"",
+    metodo_ejecucion_poda:values.metodoPoda||"",
+    densidad_poda:values.poda||"",
+    densidad_tala_15:values.tala15||"",
+    densidad_tala_16_30:values.tala1630||"",
+    densidad_tala_31_50:values.tala3150||"",
+    densidad_tala_sobre_50:values.tala50||"",
+    condicion_caida_tala:values.caida||"",
+    metodo_ejecucion_tala:values.metodo||"",
+    resultado:r.resultado,
+    tiempo_oficial_referencia:r.tiempo_ejecucion_referencial,
+    base_dominante:r.base_dominante,
+    reglas_aplicadas:r.reglas_aplicadas
+  };
+}
+
+function obtenerRegistros(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")}catch(e){return[]}}
+function guardarRegistros(lista){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(lista));renderRegistros();return true}catch(e){alert("No se pudo guardar. Borra registros anteriores o revisa el almacenamiento del navegador.");return false}}
+function guardarRegistro(){
+  const reg=armarRegistro();
+  if(!values.estado.length||reg.resultado==="SIN CÁLCULO"){alert("Selecciona al menos una actividad vegetal antes de guardar.");return}
+  const lista=obtenerRegistros();lista.push(reg);
+  if(guardarRegistros(lista))alert("Registro guardado correctamente.");
+}
+function renderRegistros(){
+  const lista=obtenerRegistros(),meta=document.getElementById("recordsMeta"),body=document.getElementById("recordsBody");
+  if(!meta||!body)return;
+  meta.textContent="Total registros: "+lista.length+". Se muestran los últimos 10.";
+  body.innerHTML="";
+  lista.slice(-10).reverse().forEach(r=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML="<td>"+(r.fecha||"")+"</td><td><b>"+(r.resultado||"")+"</b><br><small>"+(r.tiempo_oficial_referencia||"")+"</small></td><td>"+(r.base_dominante||"")+"</td>";
+    body.appendChild(tr);
+  });
+}
+function exportarCSV(){
+  const lista=obtenerRegistros();
+  if(!lista.length){alert("No hay registros guardados para exportar.");return}
+  const headers=Object.keys(lista[0]);
+  const csv=[headers.join(";"),...lista.map(row=>headers.map(h=>'"'+String(row[h]??"").replaceAll('"','""')+'"').join(";"))].join("\n");
+  const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="registros_rimalco_modelo_v1_2_clasificacion_automatica.csv";document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+}
+function borrarRegistros(){if(confirm("¿Borrar todos los registros guardados en este equipo?")){localStorage.removeItem(STORAGE_KEY);renderRegistros()}}
+function limpiarFormulario(){
+  values={estado:[],roce:"",estructuraRoce:"",metodoPoda:"",poda:"",tala15:"",tala1630:"",tala3150:"",tala50:"",caida:"",metodo:""};
+  limpiarCamposNoAplicables();
+  sync();
+}
+
+function openInfo(){
+  currentKey=null;
+  document.getElementById("sheetTitle").textContent="reglas_modelo_v1_2";
+  document.getElementById("confirmBtn").style.display="none";
+  document.getElementById("options").innerHTML=
+  `<div class="sectionTitle">Principio metodológico</div>
+  <table class="table"><tr><th>Regla</th><th>Criterio</th></tr>
+  <tr><td>Objetivo</td><td>El sistema calcula automáticamente la complejidad del vano.</td></tr>
+  <tr><td>Clasificador</td><td>Solo registra variables observables. No estima tiempo.</td></tr>
+  <tr><td>Tiempo</td><td>Referencia oficial fija de validación.</td></tr></table>
+  <div class="sectionTitle">Densidades oficiales</div>
+  <table class="table"><tr><th>Tipo</th><th>Bajo</th><th>Medio</th><th>Alto</th><th>Extremo</th></tr>
+  <tr><td>Roce m2</td><td>0-250</td><td>250-500</td><td>500-750</td><td>750+</td></tr>
+  <tr><td>Poda</td><td>0-11</td><td>11-22</td><td>22-33</td><td>33+</td></tr>
+  <tr><td>Tala 15</td><td>0-12</td><td>12-24</td><td>24-36</td><td>36+</td></tr>
+  <tr><td>Tala 16-30</td><td>0-7</td><td>7-14</td><td>14-21</td><td>21+</td></tr>
+  <tr><td>Tala 31-50</td><td>0-4</td><td>4-8</td><td>8-12</td><td>12+</td></tr>
+  <tr><td>Tala sobre 50</td><td>1</td><td>2</td><td>3</td><td>4+</td></tr></table>
+  <div class="sectionTitle">Reglas nuevas aplicadas</div>
+  <table class="table"><tr><th>Situación</th><th>Regla</th></tr>
+  <tr><td>Tala 15</td><td>Ahora considera condición de caída.</td></tr>
+  <tr><td>Tala 15 sola</td><td>No despliega método de tala ni camión capacho.</td></tr>
+  <tr><td>Poda baja de piso + roce bajo</td><td>Resultado Baja, salvo roce pesado o poda con taquines.</td></tr>
+  <tr><td>Camión capacho</td><td>Solo aplica en talas mayores y en poda cuando se seleccione como método de poda.</td></tr></table>
+  <div class="sectionTitle">Tiempo oficial fijo</div>
+  <table class="table"><tr><th>Complejidad</th><th>Tiempo</th></tr><tr><td>Baja</td><td>0 a 1:30 horas</td></tr><tr><td>Media</td><td>1:30 a 3:00 horas</td></tr><tr><td>Alta</td><td>3:00 a 6:00 horas</td></tr><tr><td>Extrema</td><td>Superior a una jornada</td></tr></table>`;
+  document.getElementById("overlay").style.display="flex";
+}
+
+limpiarCamposNoAplicables();sync();renderRegistros();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./service-worker.js').catch(function(error) {
+      console.log('ServiceWorker registration failed:', error);
+    });
+  });
+}
+</script>
+
+</body>
+</html>

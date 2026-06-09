@@ -1,0 +1,19 @@
+SIMULADOR RIMALCO PWA
+
+Contenido:
+- index.html
+- manifest.json
+- service-worker.js
+- icon-192.png
+- icon-512.png
+
+Para instalarlo como acceso directo/app en Android:
+1. Subir estos archivos a una carpeta pública en Netlify, GitHub Pages o servidor web.
+2. Abrir la URL desde Chrome.
+3. Menú ⋮ de Chrome.
+4. Seleccionar "Instalar aplicación" o "Agregar a pantalla principal".
+5. Confirmar nombre: RIMALCO.
+
+Importante:
+- Desde WhatsApp como archivo local normalmente NO aparece la opción de instalar.
+- Debe abrirse como sitio web HTTPS para que la PWA funcione correctamente.
